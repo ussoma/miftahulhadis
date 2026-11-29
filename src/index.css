@@ -1773,3 +1773,19 @@ button.star { cursor: pointer; }
 .home-dash-tr { font-size: 15px; color: var(--gold); }
 .home-dash-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .home-dash-btn .icon { width: 20px; height: 20px; }
+
+/* Навори «Арабӣ — забони Қуръон» */
+.arb-strip{position:relative;overflow:hidden;border-radius:16px;margin:0 0 14px;background:linear-gradient(135deg,#0f4c3a,#1b6b52);color:#fff}
+.arb-strip-track{display:flex;transition:transform .6s ease}
+.arb-strip-card{flex:0 0 100%;box-sizing:border-box;display:flex;gap:14px;align-items:center;padding:18px 16px 30px;min-height:170px}
+.arb-strip-mark{flex:0 0 52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;font-size:30px;font-family:serif}
+.arb-strip-body{flex:1;min-width:0}
+.arb-strip-body h3{margin:0 0 8px;font-size:16px;line-height:1.3;color:#fff}
+.arb-strip-ar{margin:0 0 6px;font-size:22px;line-height:1.9;font-family:'Amiri','Scheherazade New',serif}
+.arb-strip-tr{margin:0 0 6px;font-size:13px;line-height:1.4;opacity:.92}
+.arb-strip-ref{font-size:12px;opacity:.75}
+.arb-strip-cta{margin-top:6px;border:0;border-radius:999px;background:#fff;color:#0f4c3a;font-weight:700;padding:9px 18px;font-size:14px;cursor:pointer}
+.arb-strip-dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:7px}
+.arb-strip-dots button{width:8px;height:8px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.4);cursor:pointer}
+.arb-strip-dots button.on{background:#fff;width:20px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){.arb-strip-track{transition:none}}
