@@ -8581,16 +8581,77 @@ function ArbLessons({ rows, lang, admin, db, notify, reload }) {
 const ARB_STRIP_CARDS = [
   { ref: '12:2', tg: 'Қуръон бо забони арабӣ нозил шудааст', ru: 'Коран ниспослан на арабском языке' },
   { ref: '43:3', tg: 'Арабӣ — забони Китоби Аллоҳ', ru: 'Арабский — язык Книги Аллаха' },
-  { ref: '26:195', tg: 'Ҷибрил Қуръонро бо забони равшани арабӣ овард', ru: 'Джибриль принёс Коран на ясном арабском языке' },
+  { ref: '26:195', tg: 'Нур аз Ҳиро: Қуръон бо арабии равшан омад', ru: 'Свет Хира: Коран пришёл на ясном арабском' },
   { ref: '14:4', tg: 'Ҳар паёмбар бо забони қавми худ фиристода шуд', ru: 'Каждый пророк был послан на языке своего народа' },
   { ref: '', tg: 'Арабиро биомӯзед, то Қуръон ва ҳадисро бевосита бифаҳмед', ru: 'Изучайте арабский, чтобы понимать Коран и хадисы напрямую' }
 ]
 const arbStripCache = {}
 
+function ArbScene({ n }) {
+  const bg = ['#0b3d2e', '#14305a', '#3a2a5e', '#0d4f55', '#0b3d2e'][n]
+  const stars = [[20,18],[60,40],[120,14],[250,22],[290,50],[200,38],[40,90],[270,100]]
+  return (
+    <svg className="arb-scene" viewBox="0 0 320 150" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+      <rect width="320" height="150" fill={bg} />
+      {stars.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r="1.6" fill="#fff" opacity=".7" />)}
+      {n === 0 && (
+        <g>
+          <g stroke="#ffe9a8" strokeWidth="2" opacity=".55">
+            <line x1="160" y1="70" x2="160" y2="5" /><line x1="160" y1="70" x2="110" y2="15" /><line x1="160" y1="70" x2="210" y2="15" />
+            <line x1="160" y1="70" x2="70" y2="40" /><line x1="160" y1="70" x2="250" y2="40" />
+          </g>
+          <path d="M160 128 C130 112 95 112 70 120 L70 78 C95 70 130 70 160 86 Z" fill="#f7f1dc" />
+          <path d="M160 128 C190 112 225 112 250 120 L250 78 C225 70 190 70 160 86 Z" fill="#fff8e3" />
+          <text x="115" y="104" fontSize="20" fill="#0b3d2e" textAnchor="middle" fontFamily="serif">ع ر ب ي</text>
+          <text x="205" y="104" fontSize="20" fill="#0b3d2e" textAnchor="middle" fontFamily="serif">ق ر ء ا ن</text>
+        </g>
+      )}
+      {n === 1 && (
+        <g>
+          <circle cx="160" cy="78" r="58" fill="none" stroke="#f2c14e" strokeWidth="2" opacity=".6" />
+          <circle cx="160" cy="78" r="46" fill="none" stroke="#f2c14e" strokeWidth="1" opacity=".4" />
+          <text x="160" y="112" fontSize="100" fill="#f2c14e" textAnchor="middle" fontFamily="serif">ع</text>
+          <path d="M255 40 a22 22 0 1 0 12 38 a17 17 0 1 1 -12 -38z" fill="#fff" opacity=".9" />
+        </g>
+      )}
+      {n === 2 && (
+        <g>
+          <path d="M0 150 L90 70 L130 100 L190 40 L260 105 L320 80 L320 150 Z" fill="#241a45" />
+          <path d="M190 40 L170 62 L190 56 L204 66 Z" fill="#4a3a80" />
+          <path d="M190 0 L160 150 L225 150 Z" fill="#ffe9a8" opacity=".28" />
+          <circle cx="190" cy="14" r="9" fill="#fff6c8" />
+        </g>
+      )}
+      {n === 3 && (
+        <g>
+          {[[60,70,'ع'],[130,48,'A'],[200,80,'Б'],[260,50,'文'],[165,112,'ç']].map((b, i) => (
+            <g key={i}>
+              <circle cx={b[0]} cy={b[1]} r="26" fill="#ffffff" opacity=".14" stroke="#9be7d6" strokeWidth="1.5" />
+              <text x={b[0]} y={b[1] + 9} fontSize="26" fill="#fff" textAnchor="middle" fontFamily="serif">{b[2]}</text>
+            </g>
+          ))}
+        </g>
+      )}
+      {n === 4 && (
+        <g>
+          <path d="M255 24 a24 24 0 1 0 14 42 a19 19 0 1 1 -14 -42z" fill="#f2c14e" />
+          <rect x="60" y="92" width="200" height="40" fill="#14664d" />
+          <path d="M120 92 a40 40 0 0 1 80 0z" fill="#1b8a68" />
+          <rect x="156" y="42" width="8" height="12" fill="#f2c14e" />
+          <rect x="40" y="54" width="14" height="78" fill="#14664d" /><path d="M40 54 l7 -16 l7 16z" fill="#1b8a68" />
+          <rect x="266" y="54" width="14" height="78" fill="#14664d" /><path d="M266 54 l7 -16 l7 16z" fill="#1b8a68" />
+          <rect x="0" y="130" width="320" height="20" fill="#0a2d22" />
+        </g>
+      )}
+    </svg>
+  )
+}
+
 function ArbLangStrip({ lang, onStart }) {
   const [idx, setIdx] = useState(0)
   const [paused, setPaused] = useState(false)
   const [verses, setVerses] = useState({})
+  const [open, setOpen] = useState(-1)
   const touchX = useRef(null)
   const ru = lang === 'ru'
 
@@ -8611,7 +8672,7 @@ function ArbLangStrip({ lang, onStart }) {
 
   useEffect(() => {
     if (paused) return undefined
-    const t = setInterval(() => setIdx(i => (i + 1) % ARB_STRIP_CARDS.length), 7000)
+    const t = setInterval(() => { setOpen(-1); setIdx(i => (i + 1) % ARB_STRIP_CARDS.length) }, 6000)
     return () => clearInterval(t)
   }, [paused])
 
@@ -8638,17 +8699,17 @@ function ArbLangStrip({ lang, onStart }) {
         {ARB_STRIP_CARDS.map((c, i) => {
           const v = verses[c.ref]
           return (
-            <article className="arb-strip-card" key={i} aria-hidden={i !== idx}>
-              <div className="arb-strip-mark" aria-hidden="true">ع</div>
-              <div className="arb-strip-body">
+            <article className="arb-strip-card" key={i} aria-hidden={i !== idx} onClick={() => c.ref && setOpen(o => (o === i ? -1 : i))}>
+              <ArbScene n={i} />
+              <div className="arb-strip-cap">
                 <h3>{ru ? c.ru : c.tg}</h3>
-                {c.ref && v && (
-                  <>
+                {c.ref && <span className="arb-strip-ref">{ru ? 'Коран' : 'Қуръон'} {c.ref} · {ru ? 'нажмите' : 'зер кунед'}</span>}
+                {c.ref && open === i && v && (
+                  <div className="arb-strip-verse">
                     <p className="arb-strip-ar" dir="rtl" lang="ar">{v.ar}</p>
                     <p className="arb-strip-tr">{ru ? v.ru : v.tg}</p>
-                  </>
+                  </div>
                 )}
-                {c.ref && <span className="arb-strip-ref">{ru ? 'Коран' : 'Қуръон'} {c.ref}</span>}
                 {!c.ref && (
                   <button type="button" className="arb-strip-cta" onClick={onStart}>
                     {ru ? 'Начать изучение' : 'Оғози омӯзиш'}
