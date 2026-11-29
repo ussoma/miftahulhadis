@@ -8576,6 +8576,98 @@ function ArbLessons({ rows, lang, admin, db, notify, reload }) {
   )
 }
 
+// ---- Навори «Арабӣ — забони Қуръон» дар боло бахши забони арабӣ ----
+// Оятҳо ва тарҷумаҳо аз ҳамон манбаъе гирифта мешаванд, ки бахши Қуръон (Оятӣ ва Кулиев).
+const ARB_STRIP_CARDS = [
+  { ref: '12:2', tg: 'Қуръон бо забони арабӣ нозил шудааст', ru: 'Коран ниспослан на арабском языке' },
+  { ref: '43:3', tg: 'Арабӣ — забони Китоби Аллоҳ', ru: 'Арабский — язык Книги Аллаха' },
+  { ref: '26:195', tg: 'Ҷибрил Қуръонро бо забони равшани арабӣ овард', ru: 'Джибриль принёс Коран на ясном арабском языке' },
+  { ref: '14:4', tg: 'Ҳар паёмбар бо забони қавми худ фиристода шуд', ru: 'Каждый пророк был послан на языке своего народа' },
+  { ref: '', tg: 'Арабиро биомӯзед, то Қуръон ва ҳадисро бевосита бифаҳмед', ru: 'Изучайте арабский, чтобы понимать Коран и хадисы напрямую' }
+]
+const arbStripCache = {}
+
+function ArbLangStrip({ lang, onStart }) {
+  const [idx, setIdx] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const [verses, setVerses] = useState({})
+  const touchX = useRef(null)
+  const ru = lang === 'ru'
+
+  useEffect(() => {
+    let dead = false
+    ARB_STRIP_CARDS.filter(c => c.ref).forEach(c => {
+      if (arbStripCache[c.ref]) { setVerses(v => ({ ...v, [c.ref]: arbStripCache[c.ref] })); return }
+      quranFetch(`/ayah/${c.ref}/editions/quran-uthmani,tg.ayati,ru.kuliev`).then(list => {
+        const by = id => (list.find(e => e.edition && e.edition.identifier === id) || {}).text || ''
+        const val = { ar: by('quran-uthmani'), tg: by('tg.ayati'), ru: by('ru.kuliev') }
+        if (!val.ar) return
+        arbStripCache[c.ref] = val
+        if (!dead) setVerses(v => ({ ...v, [c.ref]: val }))
+      }).catch(() => { /* бе интернет — танҳо сарлавҳа нишон дода мешавад */ })
+    })
+    return () => { dead = true }
+  }, [])
+
+  useEffect(() => {
+    if (paused) return undefined
+    const t = setInterval(() => setIdx(i => (i + 1) % ARB_STRIP_CARDS.length), 7000)
+    return () => clearInterval(t)
+  }, [paused])
+
+  const go = d => setIdx(i => (i + d + ARB_STRIP_CARDS.length) % ARB_STRIP_CARDS.length)
+
+  return (
+    <section
+      className="arb-strip"
+      aria-label={ru ? 'Арабский — язык Корана' : 'Арабӣ — забони Қуръон'}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onTouchStart={e => { setPaused(true); touchX.current = e.touches[0].clientX }}
+      onTouchEnd={e => {
+        const x0 = touchX.current
+        touchX.current = null
+        if (x0 != null && e.changedTouches[0]) {
+          const dx = e.changedTouches[0].clientX - x0
+          if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1)
+        }
+        setPaused(false)
+      }}
+    >
+      <div className="arb-strip-track" style={{ transform: `translateX(-${idx * 100}%)` }}>
+        {ARB_STRIP_CARDS.map((c, i) => {
+          const v = verses[c.ref]
+          return (
+            <article className="arb-strip-card" key={i} aria-hidden={i !== idx}>
+              <div className="arb-strip-mark" aria-hidden="true">ع</div>
+              <div className="arb-strip-body">
+                <h3>{ru ? c.ru : c.tg}</h3>
+                {c.ref && v && (
+                  <>
+                    <p className="arb-strip-ar" dir="rtl" lang="ar">{v.ar}</p>
+                    <p className="arb-strip-tr">{ru ? v.ru : v.tg}</p>
+                  </>
+                )}
+                {c.ref && <span className="arb-strip-ref">{ru ? 'Коран' : 'Қуръон'} {c.ref}</span>}
+                {!c.ref && (
+                  <button type="button" className="arb-strip-cta" onClick={onStart}>
+                    {ru ? 'Начать изучение' : 'Оғози омӯзиш'}
+                  </button>
+                )}
+              </div>
+            </article>
+          )
+        })}
+      </div>
+      <div className="arb-strip-dots">
+        {ARB_STRIP_CARDS.map((_, i) => (
+          <button type="button" key={i} className={i === idx ? 'on' : ''} aria-label={String(i + 1)} onClick={() => setIdx(i)} />
+        ))}
+      </div>
+    </section>
+  )
+}
+
 function ArabicSection({ rows, lang, admin, db, notify, reload, lessonRows }) {
   const tt = ARB_T[lang] || ARB_T.tg
   const [tab, setTab] = useState(() => {
@@ -9721,6 +9813,7 @@ function ArabicSection({ rows, lang, admin, db, notify, reload, lessonRows }) {
 
   return (
     <div className="arb-wrap">
+      <ArbLangStrip lang={lang} onStart={() => { setTab('sarf'); if (tableRef.current) { try { tableRef.current.scrollIntoView({ behavior: 'smooth' }) } catch { /* ignore */ } } }} />
       <div className="arb-tabs">
         <button type="button" className={tab === 'sarf' ? 'active' : ''} onClick={() => setTab('sarf')}>{tt.tabSarf}</button>
         <button type="button" className={tab === 'babs' ? 'active' : ''} onClick={() => setTab('babs')}>{tt.tabBabs}</button>
