@@ -388,6 +388,24 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     script.onload = initTelegramWebApp
     document.head.appendChild(script)
   }
+
+  // Дар дохили Telegram пайвандҳои target="_blank" ва download (тугмаҳои «Кушодан/Открыть» ва «Боргирӣ/Скачать»)
+  // аксар вақт кор намекунанд: WebView равзанаи нав намекушояд. Барои ҳамин онҳоро бо Telegram.WebApp.openLink
+  // дар браузер мекушоем. Берун аз Telegram (браузери оддӣ) ҳеҷ чиз тағйир намеёбад.
+  document.addEventListener('click', (event) => {
+    try {
+      const webApp = window.Telegram && window.Telegram.WebApp
+      if (!webApp || !webApp.initData || typeof webApp.openLink !== 'function') return
+      const link = event.target && event.target.closest && event.target.closest('a[href]')
+      if (!link) return
+      const opensOutside = link.getAttribute('target') === '_blank' || link.hasAttribute('download')
+      if (!opensOutside) return
+      const url = new URL(link.getAttribute('href'), window.location.href)
+      if (url.protocol !== 'https:' && url.protocol !== 'http:') return
+      event.preventDefault()
+      webApp.openLink(url.href)
+    } catch { /* агар хато шавад, пайванд ба таври оддӣ кор мекунад */ }
+  }, true)
 }
 
 // Агар барнома дар Telegram кушода шавад, корбар аз рӯи Telegram ID шинохта мешавад.
